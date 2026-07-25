@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { useCurrentUser, useResetPassword } from "@/hooks/useAuth";
+import { useSelector } from "react-redux";
+import { useResetPassword, useResetPin } from "@/hooks/useAuth";
 
 import {
   User,
@@ -16,6 +17,7 @@ import {
   ShieldCheck,
   Lock,
   CheckCircle2,
+  Key,
 } from "lucide-react";
 
 // --- Custom UI Imports ---
@@ -23,66 +25,75 @@ import Header from "@/components/ui/Header";
 import Alert from "@/components/ui/Alert";
 
 import ResetPasswordModal from "../modals/ResetPasswordModal";
-import { useSelector } from "react-redux";
+import ResetPinModal from "../modals/ResetPinModal";
 
 export default function ProfileClient() {
   const user = useSelector((state) => state.auth.user);
-
   const isLoading = !user;
 
+  // --- Mutations ---
   const resetPasswordMutation = useResetPassword();
+  const resetPinMutation = useResetPin ? useResetPin() : null;
 
-  // --- UI States ---
-  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [modalError, setModalError] = useState("");
+  // --- Global Page Alert ---
   const [pageNotification, setPageNotification] = useState(null);
 
-  // --- Form States ---
+  // --- Password Modal & Form State ---
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
   const [passwordForm, setPasswordForm] = useState({
     oldPassword: "",
     newPassword: "",
     confirmPassword: "",
   });
-
   const [showPassword, setShowPassword] = useState({
     old: false,
     new: false,
     confirm: false,
   });
 
-  const handleInputChange = (e) => {
+  // --- PIN Modal & Form State ---
+  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
+  const [pinError, setPinError] = useState("");
+  const [pinForm, setPinForm] = useState({
+    oldPin: "",
+    newPin: "",
+    confirmPin: "",
+  });
+  const [showPin, setShowPin] = useState({
+    old: false,
+    new: false,
+    confirm: false,
+  });
+
+  // --- Handlers: Password Form ---
+  const handlePasswordInputChange = (e) => {
     const { name, value } = e.target;
-    setPasswordForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-    if (modalError) setModalError("");
+    setPasswordForm((prev) => ({ ...prev, [name]: value }));
+    if (passwordError) setPasswordError("");
   };
 
-  const toggleVisibility = (field) => {
-    setShowPassword((prev) => ({
-      ...prev,
-      [field]: !prev[field],
-    }));
+  const togglePasswordVisibility = (field) => {
+    setShowPassword((prev) => ({ ...prev, [field]: !prev[field] }));
   };
 
-  const handleCloseModal = () => {
+  const handleClosePasswordModal = () => {
     setIsPasswordModalOpen(false);
-    setModalError("");
+    setPasswordError("");
     setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
     setShowPassword({ old: false, new: false, confirm: false });
   };
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
-    setModalError("");
+    setPasswordError("");
+
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setPasswordError("New password and confirm password do not match.");
+      return;
+    }
 
     try {
-      if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-        setModalError("New password and confirm password do not match.");
-        return;
-      }
-
       const payload = {
         oldPassword: passwordForm.oldPassword,
         newPassword: passwordForm.newPassword,
@@ -97,12 +108,65 @@ export default function ProfileClient() {
         message: res?.message || "Your password has been successfully updated.",
       });
 
-      handleCloseModal();
+      handleClosePasswordModal();
     } catch (err) {
-      setModalError(
+      setPasswordError(
         err?.response?.data?.message ||
           err?.message ||
           "Failed to update password. Please try again.",
+      );
+    }
+  };
+
+  // --- Handlers: PIN Form ---
+  const handlePinInputChange = (e) => {
+    const { name, value } = e.target;
+    setPinForm((prev) => ({ ...prev, [name]: value }));
+    if (pinError) setPinError("");
+  };
+
+  const togglePinVisibility = (field) => {
+    setShowPin((prev) => ({ ...prev, [field]: !prev[field] }));
+  };
+
+  const handleClosePinModal = () => {
+    setIsPinModalOpen(false);
+    setPinError("");
+    setPinForm({ oldPin: "", newPin: "", confirmPin: "" });
+    setShowPin({ old: false, new: false, confirm: false });
+  };
+
+  const handlePinSubmit = async (e) => {
+    e.preventDefault();
+    setPinError("");
+
+    if (pinForm.newPin !== pinForm.confirmPin) {
+      setPinError("New PIN and confirm PIN do not match.");
+      return;
+    }
+
+    try {
+      const payload = {
+        oldPin: pinForm.oldPin,
+        newPin: pinForm.newPin,
+        confirmPin: pinForm.confirmPin,
+      };
+
+      if (resetPinMutation) {
+        const res = await resetPinMutation.mutateAsync(payload);
+        setPageNotification({
+          type: "success",
+          title: "PIN Updated",
+          message: res?.message || "Your PIN has been successfully updated.",
+        });
+      }
+
+      handleClosePinModal();
+    } catch (err) {
+      setPinError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to update PIN. Please try again.",
       );
     }
   };
@@ -131,7 +195,7 @@ export default function ProfileClient() {
   }
 
   return (
-    <div className=" bg-slate-50/50 pb-16 font-sans">
+    <div className="bg-slate-50/50 pb-16 font-sans">
       <div>
         <Header
           title="Account Settings"
@@ -151,14 +215,13 @@ export default function ProfileClient() {
         )}
 
         <div className="flex flex-col lg:flex-row gap-8 mt-8">
-          {/* --- Left Column: Profile Summary --- */}
+          {/* --- Left Column: Profile Summary & Security Actions --- */}
           <div className="w-full lg:w-1/3 space-y-6">
+            {/* Profile Card */}
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              {/* --- 1. LIGHT BANNER (Match Dashboard Light Blue) --- */}
               <div className="h-24 bg-sky-100/70 border-b border-sky-100"></div>
-              
+
               <div className="px-6 pb-6 flex flex-col items-center text-center -mt-12">
-                {/* Avatar */}
                 <div className="relative">
                   <div className="w-24 h-24 rounded-full bg-white p-1 shadow-sm">
                     <div className="w-full h-full rounded-full bg-sky-50 flex items-center justify-center overflow-hidden border border-sky-100">
@@ -176,7 +239,9 @@ export default function ProfileClient() {
                     </div>
                   </div>
                   <div
-                    className={`absolute bottom-1 right-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center ${isActive ? "bg-sky-500" : "bg-amber-500"}`}
+                    className={`absolute bottom-1 right-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center ${
+                      isActive ? "bg-sky-500" : "bg-amber-500"
+                    }`}
                   >
                     {isActive ? (
                       <CheckCircle2 className="w-3 h-3 text-white" />
@@ -186,20 +251,17 @@ export default function ProfileClient() {
                   </div>
                 </div>
 
-                {/* Name & Role */}
                 <div className="mt-4">
                   <h2 className="text-xl font-bold text-slate-900 capitalize">
-                    {user?.fullName || "Faiz"}
+                    {user?.fullName || "User"}
                   </h2>
-                  {/* --- 2. LIGHT BADGE FOR ROLE --- */}
                   <p className="text-xs font-semibold text-sky-600 bg-sky-50 px-3 py-1 rounded-full mt-2 inline-flex items-center gap-1.5 border border-sky-100">
                     <Shield className="w-3.5 h-3.5" />
-                    {formatText(user?.role) || "Super Admin"}
+                    {formatText(user?.role) || "Member"}
                   </p>
                 </div>
               </div>
 
-              {/* Quick Stats */}
               <div className="border-t border-slate-100 divide-y divide-slate-100">
                 <div className="p-4 flex items-center justify-between">
                   <div className="flex items-center gap-3 text-sm text-slate-600">
@@ -212,7 +274,7 @@ export default function ProfileClient() {
                           month: "short",
                           year: "numeric",
                         })
-                      : "May 2026"}
+                      : "N/A"}
                   </span>
                 </div>
 
@@ -223,27 +285,34 @@ export default function ProfileClient() {
                       <span>KYC Status</span>
                     </div>
                     <span
-                      className={`text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide ${user?.isKycVerified !== false ? "bg-sky-50 text-sky-700" : "bg-amber-50 text-amber-700"}`}
+                      className={`text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide ${
+                        user?.isKycVerified !== false
+                          ? "bg-sky-50 text-sky-700"
+                          : "bg-amber-50 text-amber-700"
+                      }`}
                     >
                       {user?.isKycVerified !== false ? "Verified" : "Pending"}
                     </span>
                   </div>
                   <div className="w-full bg-slate-100 rounded-full h-1.5">
                     <div
-                      className={`h-full rounded-full ${user?.isKycVerified !== false ? "bg-sky-500 w-full" : "bg-amber-500 w-1/2"}`}
+                      className={`h-full rounded-full ${
+                        user?.isKycVerified !== false
+                          ? "bg-sky-500 w-full"
+                          : "bg-amber-500 w-1/2"
+                      }`}
                     />
                   </div>
                 </div>
               </div>
             </div>
-            
-            {/* --- 3. LIGHT SECURITY ACTION BOX (Clean Light Theme) --- */}
+
+            {/* Security Actions Card */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-48 h-48 bg-sky-50 opacity-60 rounded-full blur-2xl -mr-16 -mt-16 pointer-events-none" />
 
-              <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="relative flex flex-col items-start gap-4">
                 <div className="flex items-center gap-4">
-                  {/* Light blue icon background */}
                   <div className="w-12 h-12 bg-sky-50 border border-sky-100 rounded-xl flex items-center justify-center shrink-0">
                     <Lock className="w-5 h-5 text-sky-600" />
                   </div>
@@ -252,23 +321,31 @@ export default function ProfileClient() {
                       Account Security
                     </h3>
                     <p className="text-slate-500 text-sm mt-0.5">
-                      Update your password regularly to keep your account secure.
+                      Update your credentials regularly to keep your account
+                      safe.
                     </p>
                   </div>
                 </div>
 
-                {/* --- 4. NAVIGATION MATCHED ACTION BUTTON --- */}
-                <button
-                  onClick={() => setIsPasswordModalOpen(true)}
-                  className="w-full sm:w-auto px-5 py-2.5 bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-lg text-sm font-semibold transition-all shadow-xs whitespace-nowrap"
-                >
-                  Change Password
-                </button>
+                <div className="flex flex-col sm:flex-row gap-2 w-full pt-2">
+                  <button
+                    onClick={() => setIsPasswordModalOpen(true)}
+                    className="flex-1 cursor-pointer px-4 py-2.5 bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-lg text-sm font-semibold transition-all text-center"
+                  >
+                    Change Password
+                  </button>
+                  <button
+                    onClick={() => setIsPinModalOpen(true)}
+                    className="flex-1 cursor-pointer px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200 rounded-lg text-sm font-semibold transition-all text-center"
+                  >
+                    Change PIN
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* --- Right Column: Details & Security --- */}
+          {/* --- Right Column: Personal & Company Details --- */}
           <div className="w-full lg:w-2/3 space-y-6">
             {/* Personal Details */}
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
@@ -323,18 +400,31 @@ export default function ProfileClient() {
         </div>
       </div>
 
+      {/* --- Modals --- */}
       <ResetPasswordModal
         open={isPasswordModalOpen}
-        onClose={handleCloseModal}
+        onClose={handleClosePasswordModal}
         passwordForm={passwordForm}
         showPassword={showPassword}
-        handleInputChange={handleInputChange}
-        toggleVisibility={toggleVisibility}
+        handleInputChange={handlePasswordInputChange}
+        toggleVisibility={togglePasswordVisibility}
         handleSubmit={handlePasswordSubmit}
         loading={
           resetPasswordMutation.isPending || resetPasswordMutation.isLoading
         }
-        error={modalError}
+        error={passwordError}
+      />
+
+      <ResetPinModal
+        open={isPinModalOpen}
+        onClose={handleClosePinModal}
+        pinForm={pinForm}
+        showPin={showPin}
+        handleInputChange={handlePinInputChange}
+        toggleVisibility={togglePinVisibility}
+        handleSubmit={handlePinSubmit}
+        loading={resetPinMutation?.isPending || resetPinMutation?.isLoading}
+        error={pinError}
       />
     </div>
   );
@@ -350,7 +440,9 @@ function DetailRow({ icon, label, value, capitalize }) {
         <span className="text-sm font-medium text-slate-500">{label}</span>
       </div>
       <span
-        className={`text-sm font-semibold text-slate-900 text-right max-w-[200px] sm:max-w-[300px] truncate ${capitalize ? "capitalize" : ""}`}
+        className={`text-sm font-semibold text-slate-900 text-right max-w-[200px] sm:max-w-[300px] truncate ${
+          capitalize ? "capitalize" : ""
+        }`}
       >
         {value ? (
           value

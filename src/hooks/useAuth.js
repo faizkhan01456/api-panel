@@ -50,6 +50,15 @@ export const useResetPassword = () =>
       }),
   });
 
+export const useResetPin = () =>
+  useMutation({
+    mutationFn: async (payload) =>
+      apiClient("/auth/reset-pin", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+  });
+
 // LOGOUT
 export const useLogout = () =>
   useMutation({
