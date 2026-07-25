@@ -71,10 +71,43 @@ export default function TransactionsTable({
     },
 
     {
+      key: "gst",
+      label: "GST",
+      render: (row) => (
+        <span className="font-semibold">
+          ₹ {row?.pricing?.gstProvider + row?.pricing?.gstSurcharge ?? "-"}
+        </span>
+      ),
+    },
+    {
+      key: "tds",
+      label: "TDS",
+
+      render: (row) => <span className="font-semibold">₹ -</span>,
+    },
+
+    {
+      key: "surcharge",
+      label: "Surcharge",
+      render: (row) => (
+        <span className="font-semibold">
+          ₹ {row?.pricing?.surcharge + row?.pricing?.providerCost ?? "-"}
+        </span>
+      ),
+    },
+    {
+      key: "commission",
+      label: "Commission",
+      render: (row) => <span className="font-semibold">₹ {"-"}</span>,
+    },
+
+    {
       key: "amount",
       label: "Amount",
 
-      render: (row) => <span className="font-semibold">₹ {row.amount}</span>,
+      render: (row) => (
+        <span className="font-semibold">₹ {row.amount.toLocaleString()}</span>
+      ),
     },
 
     {
