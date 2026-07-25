@@ -211,15 +211,27 @@ export default function UserClient() {
         payload,
       });
 
-      setApiKeyData(res);
+      if (!res.success) {
+        setApiKeyErrorDialog({
+          open: true,
+          message:
+            res.errors?.map((e) => `• ${e.field}: ${e.message}`).join("\n") ||
+            res.message,
+        });
+      }
 
-      setApiKeyErrorDialog({
-        open: true,
-        message: "API Key Updated Successfully",
-      });
+      setApiKeyData(res);
+      if (res.success) {
+        setApiKeyErrorDialog({
+          open: true,
+          message: "API Key Updated Successfully",
+        });
+      }
 
       setApiKeyOpen(false);
     } catch (err) {
+      console.log(err);
+
       const validationErrors = err?.response?.data?.errors;
 
       if (Array.isArray(validationErrors) && validationErrors.length) {
