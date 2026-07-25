@@ -1,9 +1,8 @@
-import React from 'react'
+import React from "react";
+import LedgerTable from "../tables/LedgerTable";
 
 function LedgerClient() {
-  return (
-    <div>LedgerClient</div>
-  )
+  return <LedgerTable />;
 }
 
-export default LedgerClient
+export default LedgerClient;
