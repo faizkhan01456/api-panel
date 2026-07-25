@@ -40,7 +40,7 @@ export default function ConfirmDialog({
   const Icon = VARIANTS[variant]?.icon || AlertTriangle;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-8 backdrop-blur-lg ">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-8 backdrop-blur-lg">
       <div className="w-full max-w-md rounded-xl border bg-card shadow-lg">
         <div className="p-6 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">

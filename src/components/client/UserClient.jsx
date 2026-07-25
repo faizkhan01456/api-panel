@@ -31,6 +31,8 @@ import ConfirmDialog from "../ConfirmDialog";
 import PermissionModal from "../modals/PermissionModal";
 import { useGetAllServices } from "@/hooks/useService";
 import UserProfileModal from "../ui/ViewUser";
+import { useVerifyPin } from "@/hooks/useAuth";
+import PinVerifyModal from "../modals/PinVerifyModal";
 
 export default function UserClient() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -65,6 +67,9 @@ export default function UserClient() {
   }, [searchTerm]);
 
   const [status, setStatus] = useState("");
+  const [pinOpen, setPinOpen] = useState(false);
+  const [pendingUser, setPendingUser] = useState(null);
+  const [action, setAction] = useState(null);
 
   const {
     data: usersResponse,
@@ -97,6 +102,7 @@ export default function UserClient() {
   const getApiCredentials = useGetApiCredentials();
   const createApiKey = useCreateApiKey();
   const updateApiKey = useUpdateApiKey();
+  const verifyPin = useVerifyPin();
 
   const users = usersResponse?.data?.data || [];
 
@@ -144,12 +150,10 @@ export default function UserClient() {
     } catch {}
   };
 
-  const handleViewPassword = async (user) => {
-    try {
-      const res = await getCredentials.mutateAsync(user.id);
-      setCredentials(res?.data);
-      setCredentialOpen(true);
-    } catch {}
+  const handleViewPassword = (user) => {
+    setPendingUser(user);
+    setAction("credentials");
+    setPinOpen(true);
   };
 
   const handleApiKeyChange = (field, value, index) => {
@@ -218,9 +222,12 @@ export default function UserClient() {
             res.errors?.map((e) => `• ${e.field}: ${e.message}`).join("\n") ||
             res.message,
         });
+
+        return;
       }
 
-      setApiKeyData(res);
+      setApiKeyData(res.data);
+
       if (res.success) {
         setApiKeyErrorDialog({
           open: true,
@@ -257,25 +264,57 @@ export default function UserClient() {
     }
   };
 
-  const handleViewApiKey = async (selectedUser) => {
+  const handleViewApiKey = (user) => {
+    setPendingUser(user);
+    setAction("apiKey");
+    setPinOpen(true);
+  };
+
+  const handleVerifyPin = async (pin) => {
     try {
-      let res;
-      try {
-        res = await getApiCredentials.mutateAsync(selectedUser.id);
-      } catch (err) {
-        if (err?.status === 404 || err?.response?.status === 404) {
-          res = await createApiKey.mutateAsync({
-            userId: selectedUser.id,
-          });
-        } else {
-          throw err;
-        }
+      const verifyRes = await verifyPin.mutateAsync({ pin });
+      if (!verifyRes.success) {
+        setApiKeyErrorDialog({
+          open: true,
+          message: verifyRes.message || "Invalid PIN",
+        });
+
+        return;
       }
 
-      setApiKeyData(res.data);
-      setApiKeyOpen(true);
+      if (action === "credentials") {
+        const res = await getCredentials.mutateAsync(pendingUser.id);
+        setCredentials(res.data);
+        setCredentialOpen(true);
+      }
+
+      if (action === "apiKey") {
+        let res;
+
+        try {
+          res = await getApiCredentials.mutateAsync(pendingUser.id);
+        } catch (err) {
+          if (err?.status === 404 || err?.response?.status === 404) {
+            res = await createApiKey.mutateAsync({
+              userId: pendingUser.id,
+            });
+          } else {
+            throw err;
+          }
+        }
+
+        setApiKeyData(res.data);
+        setApiKeyOpen(true);
+      }
+
+      setPinOpen(false);
+      setPendingUser(null);
+      setAction(null);
     } catch (err) {
-      console.log(err);
+      setApiKeyErrorDialog({
+        open: true,
+        message: err?.response?.data?.message || "PIN verification failed",
+      });
     }
   };
 
@@ -443,6 +482,17 @@ export default function UserClient() {
         variant="success"
         description={permissionDialog.message}
         cancelText="Close"
+      />
+
+      <PinVerifyModal
+        open={pinOpen}
+        loading={verifyPin.isPending}
+        onClose={() => {
+          setPinOpen(false);
+          setPendingUser(null);
+          setAction(null);
+        }}
+        onSubmit={handleVerifyPin}
       />
     </div>
   );

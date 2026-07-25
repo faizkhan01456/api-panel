@@ -116,14 +116,17 @@ export default function ApiKeyForm({
             Allowed IPs
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="icon"
             onClick={() => {
               onAddIp();
             }}
+            className="px-2 py-1.5 rounded-lg cursor-pointer"
           >
             Add IP
-          </button>
+          </Button>
         </div>
 
         {(data.allowedIps ?? []).length === 0 ? (
@@ -149,6 +152,7 @@ export default function ApiKeyForm({
                   variant="danger"
                   size="icon"
                   onClick={() => onRemoveIp(index)}
+                  className="p-2 rounded-full cursor-pointer"
                 >
                   <Trash2 size={18} />
                 </Button>

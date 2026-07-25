@@ -31,6 +31,15 @@ export const useForgotPasswordVerify = () =>
       }),
   });
 
+export const useVerifyPin = () =>
+  useMutation({
+    mutationFn: async (payload) =>
+      apiClient("/auth/verify-pin", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+  });
+
 // RESET PASSWORD
 export const useResetPassword = () =>
   useMutation({

@@ -8,7 +8,6 @@ import {
   ChevronDown,
   User,
   LogOut,
-  Terminal,
   Menu,
   X,
   LayoutDashboard,
@@ -22,6 +21,8 @@ import {
 import { logout } from "@/store/authSlice";
 import { useLogout } from "@/hooks/useAuth";
 import usePermissionChecker from "@/hooks/usePermissionChecker";
+import { useVerifyPin } from "@/hooks/useAuth";
+import PinVerifyModal from "./modals/PinVerifyModal";
 
 import {
   useGetCredentials,
@@ -42,11 +43,15 @@ export default function Navbar() {
   const [credential, setCredential] = useState(null);
 
   const [openDropdown, setOpenDropdown] = useState(null);
+  const [pinOpen, setPinOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
   const dropdownRef = useRef(null);
 
   const user = useSelector((state) => state.auth.user);
   const { isApiHolder, isSuperAdmin } = usePermissionChecker();
   const { mutate: logoutUser, isPending } = useLogout();
+
+  const verifyPin = useVerifyPin();
 
   const getCredentials = useGetCredentials();
   const createApiKey = useCreateApiKey();
@@ -185,35 +190,50 @@ export default function Navbar() {
     return false;
   };
 
-  const handleCredentialOpen = async () => {
+  const handleVerifyPin = async (pin) => {
     try {
-      if (credential) {
-        setModalOpen(true);
-        return;
+      const verifyRes = await verifyPin.mutateAsync({ pin });
+
+      if (!verifyRes.success) {
+        throw new Error(verifyRes.message || "Invalid PIN");
       }
-      try {
-        const res = await getCredentials.mutateAsync(user.id);
+
+      setPinOpen(false);
+
+      if (pendingAction === "credential") {
+        if (credential) {
+          setModalOpen(true);
+          setPendingAction(null);
+          return;
+        }
+
+        let res;
+
+        try {
+          res = await getCredentials.mutateAsync(user.id);
+        } catch (err) {
+          if (err?.response?.status === 404 || err?.status === 404) {
+            res = await createApiKey.mutateAsync({
+              userId: user.id,
+            });
+          } else {
+            throw err;
+          }
+        }
+
         setCredential(res.data);
-        if (res?.statusCode === 404) {
-          const created = await createApiKey.mutateAsync({
-            userId: user.id,
-          });
-          setCredential(created.data);
-        }
-      } catch (err) {
-        if (err?.response?.statusCode === 404) {
-          const created = await createApiKey.mutateAsync({
-            userId: user.id,
-          });
-          setCredential(created.data);
-        } else {
-          throw err;
-        }
+        setModalOpen(true);
       }
-      setModalOpen(true);
-    } catch (e) {
-      alert(e?.message || "Credential error");
+
+      setPendingAction(null);
+    } catch (err) {
+      alert(err?.response?.data?.message || err.message);
     }
+  };
+
+  const handleCredentialOpen = () => {
+    setPendingAction("credential");
+    setPinOpen(true);
   };
 
   const handleLogout = () => {
@@ -515,6 +535,16 @@ export default function Navbar() {
         onAddIp={handleAddIp}
         onRemoveIp={handleRemoveIp}
         onSubmit={handleSubmit}
+      />
+
+      <PinVerifyModal
+        open={pinOpen}
+        loading={verifyPin.isPending}
+        onClose={() => {
+          setPinOpen(false);
+          setPendingAction(null);
+        }}
+        onSubmit={handleVerifyPin}
       />
     </>
   );
