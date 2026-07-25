@@ -131,34 +131,31 @@ export default function FundRequestClient() {
         stats={[
           {
             title: "Total",
-
             value: total,
-
             icon: Landmark,
+            iconColor: "text-info",
+            bgColor: "stat-total",
           },
-
           {
             title: "Pending",
-
             value: pending,
-
             icon: Clock,
+            iconColor: "text-warning",
+            bgColor: "stat-pending",
           },
-
           {
             title: "Success",
-
             value: success,
-
             icon: CheckCircle,
+            iconColor: "text-success",
+            bgColor: "stat-verified",
           },
-
           {
             title: "Rejected",
-
             value: failed,
-
             icon: XCircle,
+            iconColor: "text-error",
+            bgColor: "stat-rejected",
           },
         ]}
       />

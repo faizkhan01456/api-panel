@@ -145,21 +145,29 @@ export default function BankDetailClient() {
             title: "Total Banks",
             value: total,
             icon: Landmark,
+            iconColor: "text-info",
+            bgColor: "stat-total",
           },
           {
             title: "Primary",
             value: primaryBanks,
             icon: Star,
+            iconColor: "text-warning",
+            bgColor: "stat-pending",
           },
           {
             title: "Savings",
             value: savingsAccounts,
             icon: CheckCircle,
+            iconColor: "text-success",
+            bgColor: "stat-verified",
           },
           {
             title: "Current",
             value: currentAccounts,
-            icon: CheckCircle,
+            icon: Landmark,
+            iconColor: "text-primary",
+            bgColor: "stat-current",
           },
         ]}
       />

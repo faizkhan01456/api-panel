@@ -52,7 +52,6 @@ export default function CommissionSettingClient() {
     search: "",
   });
 
-
   const { data: packageData } = useGetAll({
     page: 1,
     limit: 100,
@@ -149,18 +148,22 @@ export default function CommissionSettingClient() {
             title: "Total",
             value: total,
             icon: Settings,
+            iconColor: "text-info",
+            bgColor: "stat-total",
           },
-
           {
             title: "Active",
             value: activeCount,
             icon: CheckCircle,
+            iconColor: "text-success",
+            bgColor: "stat-active",
           },
-
           {
             title: "Inactive",
             value: inactiveCount,
             icon: XCircle,
+            iconColor: "text-error",
+            bgColor: "stat-inactive",
           },
         ]}
       />

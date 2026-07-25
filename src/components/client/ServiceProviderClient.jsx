@@ -1,12 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Network,
-  Plus,
-  CheckCircle,
-  XCircle,
-} from "lucide-react";
+import { Network, Plus, CheckCircle, XCircle } from "lucide-react";
 
 import Header from "../ui/Header";
 import Button from "../ui/Button";
@@ -42,41 +37,29 @@ export default function ServiceProviderClient() {
 
   const limit = 10;
 
-  const { data: response, refetch } =
-    useGetAllServiceProviders({
-      page: currentPage,
-      limit,
-      search: searchTerm,
-    });
+  const { data: response, refetch } = useGetAllServiceProviders({
+    page: currentPage,
+    limit,
+    search: searchTerm,
+  });
 
-  const createServiceProvider =
-    useCreateServiceProvider();
+  const createServiceProvider = useCreateServiceProvider();
 
-  const updateServiceProvider =
-    useUpdateServiceProvider();
+  const updateServiceProvider = useUpdateServiceProvider();
 
-  const deleteServiceProvider =
-    useDeleteServiceProvider();
+  const deleteServiceProvider = useDeleteServiceProvider();
 
-  const serviceProviders =
-    response?.data?.data || [];
+  const serviceProviders = response?.data?.data || [];
 
-  const total =
-    response?.data?.total || 0;
+  const total = response?.data?.total || 0;
 
-  const activeCount =
-    serviceProviders.filter(
-      (item) => item.isActive,
-    ).length;
+  const activeCount = serviceProviders.filter((item) => item.isActive).length;
 
-  const inactiveCount =
-    serviceProviders.filter(
-      (item) => !item.isActive,
-    ).length;
+  const inactiveCount = serviceProviders.filter(
+    (item) => !item.isActive,
+  ).length;
 
-  const handleSubmit = async (
-    payload,
-  ) => {
+  const handleSubmit = async (payload) => {
     try {
       if (editingData?.id) {
         await updateServiceProvider.mutateAsync({
@@ -86,18 +69,14 @@ export default function ServiceProviderClient() {
 
         setDialog({
           open: true,
-          message:
-            "Service Provider Updated Successfully",
+          message: "Service Provider Updated Successfully",
         });
       } else {
-        await createServiceProvider.mutateAsync(
-          payload,
-        );
+        await createServiceProvider.mutateAsync(payload);
 
         setDialog({
           open: true,
-          message:
-            "Service Provider Created Successfully",
+          message: "Service Provider Created Successfully",
         });
       }
 
@@ -111,20 +90,13 @@ export default function ServiceProviderClient() {
         success: true,
       };
     } catch (err) {
-      const validationErrors =
-        err?.response?.data?.errors;
+      const validationErrors = err?.response?.data?.errors;
 
-      if (
-        Array.isArray(validationErrors) &&
-        validationErrors.length
-      ) {
+      if (Array.isArray(validationErrors) && validationErrors.length) {
         setDialog({
           open: true,
           message: validationErrors
-            .map(
-              (e) =>
-                `• ${e.field}: ${e.message}`,
-            )
+            .map((e) => `• ${e.field}: ${e.message}`)
             .join("\n"),
         });
       } else {
@@ -145,9 +117,7 @@ export default function ServiceProviderClient() {
 
   const handleDelete = async () => {
     try {
-      await deleteServiceProvider.mutateAsync(
-        deleteData.id,
-      );
+      await deleteServiceProvider.mutateAsync(deleteData.id);
 
       await refetch();
 
@@ -155,16 +125,13 @@ export default function ServiceProviderClient() {
 
       setDialog({
         open: true,
-        message:
-          "Service Provider Deleted Successfully",
+        message: "Service Provider Deleted Successfully",
       });
     } catch (err) {
       setDialog({
         open: true,
         message:
-          err?.response?.data?.message ||
-          err?.message ||
-          "Delete Failed",
+          err?.response?.data?.message || err?.message || "Delete Failed",
       });
     }
   };
@@ -193,18 +160,22 @@ export default function ServiceProviderClient() {
             title: "Total Mappings",
             value: total,
             icon: Network,
+            iconColor: "text-info",
+            bgColor: "stat-total",
           },
-
           {
             title: "Active",
             value: activeCount,
             icon: CheckCircle,
+            iconColor: "text-success",
+            bgColor: "stat-active",
           },
-
           {
             title: "Inactive",
             value: inactiveCount,
             icon: XCircle,
+            iconColor: "text-error",
+            bgColor: "stat-inactive",
           },
         ]}
       />
@@ -221,9 +192,7 @@ export default function ServiceProviderClient() {
           setEditingData(row);
           setOpenModal(true);
         }}
-        onDelete={(row) =>
-          setDeleteData(row)
-        }
+        onDelete={(row) => setDeleteData(row)}
       />
 
       <ServiceProviderModal
@@ -242,13 +211,9 @@ export default function ServiceProviderClient() {
         description="Are you sure you want to delete this mapping?"
         confirmText="Delete"
         variant="danger"
-        loading={
-          deleteServiceProvider.isPending
-        }
+        loading={deleteServiceProvider.isPending}
         onConfirm={handleDelete}
-        onClose={() =>
-          setDeleteData(null)
-        }
+        onClose={() => setDeleteData(null)}
       />
 
       <ConfirmDialog

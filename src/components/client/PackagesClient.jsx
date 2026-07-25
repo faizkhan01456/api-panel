@@ -89,9 +89,10 @@ export default function PackagesClient() {
       title: "Total Packages",
       value: getAllQuery.data?.data?.pagination?.total || 0,
       icon: Package,
+      iconColor: "text-info",
+      bgColor: "stat-total",
     },
   ];
-
   /* ================= ACTIONS ================= */
 
   const closeModal = () => {

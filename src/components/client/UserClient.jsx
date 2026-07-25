@@ -308,16 +308,22 @@ export default function UserClient() {
             title: "Total Users",
             value: total,
             icon: Users,
+            iconColor: "text-info",
+            bgColor: "stat-total",
           },
           {
             title: "Active",
             value: activeUsers,
             icon: UserCheck,
+            iconColor: "text-success",
+            bgColor: "stat-active",
           },
           {
             title: "Inactive",
             value: inactiveUsers,
             icon: UserX,
+            iconColor: "text-error",
+            bgColor: "stat-inactive",
           },
         ]}
       />

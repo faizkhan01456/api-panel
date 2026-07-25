@@ -88,16 +88,22 @@ export default function ProviderClient() {
             title: "Total",
             value: total,
             icon: Building2,
+            iconColor: "text-info",
+            bgColor: "stat-total",
           },
           {
             title: "Active",
             value: active,
             icon: CheckCircle,
+            iconColor: "text-success",
+            bgColor: "stat-active",
           },
           {
             title: "Inactive",
             value: inactive,
             icon: XCircle,
+            iconColor: "text-error",
+            bgColor: "stat-inactive",
           },
         ]}
       />

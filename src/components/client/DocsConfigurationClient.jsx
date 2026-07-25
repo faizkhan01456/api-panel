@@ -2,12 +2,7 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
-import {
-  FileText,
-  CheckCircle,
-  XCircle,
-  Plus,
-} from "lucide-react";
+import { FileText, CheckCircle, XCircle, Plus } from "lucide-react";
 
 import Header from "../ui/Header";
 import Button from "../ui/Button";
@@ -25,23 +20,17 @@ import {
 } from "@/hooks/useDocsConfiguration";
 
 export default function DocsConfigurationClient() {
-  const [searchTerm, setSearchTerm] =
-    useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
-  const [currentPage, setCurrentPage] =
-    useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const [openModal, setOpenModal] =
-    useState(false);
+  const [openModal, setOpenModal] = useState(false);
 
-  const [openView, setOpenView] =
-    useState(false);
+  const [openView, setOpenView] = useState(false);
 
-  const [editingData, setEditingData] =
-    useState(null);
+  const [editingData, setEditingData] = useState(null);
 
-  const [selectedId, setSelectedId] =
-    useState(null);
+  const [selectedId, setSelectedId] = useState(null);
 
   const limit = 10;
 
@@ -59,76 +48,48 @@ export default function DocsConfigurationClient() {
 
   /* ================= GET BY ID ================= */
 
-  const {
-    data: singleResponse,
-    isLoading: singleLoading,
-  } = useGetDocsConfigurationById(
-    selectedId
-  );
+  const { data: singleResponse, isLoading: singleLoading } =
+    useGetDocsConfigurationById(selectedId);
 
   /* ================= MUTATIONS ================= */
 
-  const createDocsConfiguration =
-    useCreateDocsConfiguration();
+  const createDocsConfiguration = useCreateDocsConfiguration();
 
-  const updateDocsConfiguration =
-    useUpdateDocsConfiguration();
+  const updateDocsConfiguration = useUpdateDocsConfiguration();
 
   /* ================= TABLE DATA ================= */
 
-  const docs =
-    response?.data?.data ||
-    response?.data ||
-    [];
+  const docs = response?.data?.data || response?.data || [];
 
-  const total =
-    response?.data?.total ||
-    response?.total ||
-    docs.length;
+  const total = response?.data?.total || response?.total || docs.length;
 
-  const active = docs.filter(
-    (item) => item.isActive
-  ).length;
+  const active = docs.filter((item) => item.isActive).length;
 
-  const inactive = docs.filter(
-    (item) => !item.isActive
-  ).length;
+  const inactive = docs.filter((item) => !item.isActive).length;
 
   /* ================= VIEW DATA ================= */
 
   const selectedData =
-    singleResponse?.data?.data ||
-    singleResponse?.data ||
-    null;
+    singleResponse?.data?.data || singleResponse?.data || null;
 
   /* ================= SUBMIT ================= */
 
-  const handleSubmit = async (
-    payload
-  ) => {
+  const handleSubmit = async (payload) => {
     try {
       if (editingData?.id) {
-        const response =
-          await updateDocsConfiguration.mutateAsync(
-            {
-              id: editingData.id,
-              payload,
-            }
-          );
+        const response = await updateDocsConfiguration.mutateAsync({
+          id: editingData.id,
+          payload,
+        });
 
         toast.success(
-          response?.message ||
-            "API Reference Updated Successfully"
+          response?.message || "API Reference Updated Successfully",
         );
       } else {
-        const response =
-          await createDocsConfiguration.mutateAsync(
-            payload
-          );
+        const response = await createDocsConfiguration.mutateAsync(payload);
 
         toast.success(
-          response?.message ||
-            "API Reference Created Successfully"
+          response?.message || "API Reference Created Successfully",
         );
       }
 
@@ -143,7 +104,7 @@ export default function DocsConfigurationClient() {
       toast.error(
         error?.response?.data?.message ||
           error?.message ||
-          "Something went wrong"
+          "Something went wrong",
       );
     }
   };
@@ -152,9 +113,7 @@ export default function DocsConfigurationClient() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        Loading...
-      </div>
+      <div className="flex items-center justify-center py-20">Loading...</div>
     );
   }
 
@@ -183,16 +142,22 @@ export default function DocsConfigurationClient() {
             title: "Total",
             value: total,
             icon: FileText,
+            iconColor: "text-info",
+            bgColor: "stat-total",
           },
           {
             title: "Active",
             value: active,
             icon: CheckCircle,
+            iconColor: "text-success",
+            bgColor: "stat-active",
           },
           {
             title: "Inactive",
             value: inactive,
             icon: XCircle,
+            iconColor: "text-error",
+            bgColor: "stat-inactive",
           },
         ]}
       />
@@ -221,11 +186,7 @@ export default function DocsConfigurationClient() {
       <DocsConfigurationModal
         open={openModal}
         loading={singleLoading}
-        initialData={
-          selectedId
-            ? selectedData
-            : editingData
-        }
+        initialData={selectedId ? selectedData : editingData}
         onClose={() => {
           setOpenModal(false);
           setEditingData(null);

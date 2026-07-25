@@ -507,3 +507,45 @@ body {
   color: var(--destructive);
   border: 1px solid color-mix(in oklch, var(--destructive) 20%, transparent);
 }
+
+/* Dashboard Stat Colors */
+
+.stat-total {
+  background-color: color-mix(in oklch, var(--info) 12%, transparent);
+  color: var(--info);
+}
+
+.stat-active {
+  background-color: color-mix(in oklch, var(--success) 12%, transparent);
+  color: var(--success);
+}
+
+.stat-inactive {
+  background-color: color-mix(in oklch, var(--error) 12%, transparent);
+  color: var(--error);
+}
+
+.stat-pending {
+  background-color: color-mix(in oklch, var(--warning) 12%, transparent);
+  color: var(--warning);
+}
+
+.stat-verified {
+  background-color: color-mix(in oklch, var(--success) 12%, transparent);
+  color: var(--success);
+}
+
+.stat-rejected {
+  background-color: color-mix(in oklch, var(--error) 12%, transparent);
+  color: var(--error);
+}
+
+.stat-current {
+  background-color: color-mix(in oklch, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+
+.stat-current {
+  background-color: color-mix(in oklch, var(--primary) 12%, transparent);
+  color: var(--primary);
+}

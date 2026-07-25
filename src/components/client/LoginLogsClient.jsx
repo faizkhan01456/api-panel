@@ -41,6 +41,8 @@ export default function LoginLogsClient() {
       title: "Total Login Logs",
       value: data?.data?.total || 0,
       icon: Activity,
+      iconColor: "text-info",
+      bgColor: "stat-total",
     },
   ];
 

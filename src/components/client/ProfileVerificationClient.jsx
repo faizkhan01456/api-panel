@@ -106,21 +106,29 @@ export default function ProfileVerificationClient() {
             title: "Total KYC",
             value: total,
             icon: Users,
+            iconColor: "text-info",
+            bgColor: "stat-total",
           },
           {
             title: "Pending",
             value: pending,
             icon: UserPlus,
+            iconColor: "text-warning",
+            bgColor: "stat-pending",
           },
           {
             title: "Verified",
             value: verified,
             icon: UserCheck,
+            iconColor: "text-success",
+            bgColor: "stat-verified",
           },
           {
             title: "Rejected",
             value: rejected,
             icon: UserX,
+            iconColor: "text-error",
+            bgColor: "stat-rejected",
           },
         ]}
       />
