@@ -11,9 +11,9 @@ export default function SettingsLayout({ children }) {
   const tabs = [
     {
       label: "General",
-      value: "general",
+      value: "system-settings",
       icon: Settings,
-      href: "/dashboard/settings/general",
+      href: "/dashboard/settings/system-settings",
     },
     {
       label: "API Integration",
@@ -30,7 +30,7 @@ export default function SettingsLayout({ children }) {
   ];
 
   const activeTab =
-    tabs.find((tab) => pathname.startsWith(tab.href))?.value || "general";
+    tabs.find((tab) => pathname.startsWith(tab.href))?.value || "system-settings";
 
   return (
     <div className="relative">

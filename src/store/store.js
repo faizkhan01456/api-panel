@@ -11,6 +11,7 @@ import serviceProviderReducer from "./serviceProviderSlice";
 import kycReducer from "./profileVerificationSlice";
 import apiKeyProviderMappingReducer from "./apiKeyProviderMappingSlice";
 import ledgerReducer from "./ledgerSlice";
+import systemSettingReducer from "./systemSettingSlice";
 
 export const store = configureStore({
   reducer: {
@@ -25,5 +26,6 @@ export const store = configureStore({
     kyc: kycReducer,
     apiKeyProviderMapping: apiKeyProviderMappingReducer,
     ledger: ledgerReducer,
+    systemSetting: systemSettingReducer,
   },
 });

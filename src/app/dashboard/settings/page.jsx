@@ -7,7 +7,7 @@ export default function Page() {
 	const router = useRouter();
 
 	useEffect(() => {
-		router.push('/dashboard/settings/general');
+		router.push('/dashboard/settings/system-settings');
 	}, [router]);
 
 	return null;
